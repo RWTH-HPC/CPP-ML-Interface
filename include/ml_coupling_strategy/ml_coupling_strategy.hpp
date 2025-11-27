@@ -1,5 +1,7 @@
 #pragma once
 
+#include <mpi.h>
+
 template <typename In, typename Out>
 class MLCouplingStrategy{
 public:

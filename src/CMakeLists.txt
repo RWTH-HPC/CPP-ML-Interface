@@ -4,14 +4,11 @@ set_target_properties(mlCouplingLib PROPERTIES OUTPUT_NAME mlCoupling)
 # Suppress deprecated warnings in this target.
 target_compile_options(mlCouplingLib PUBLIC -Wno-deprecated-declarations)
 
+# add different sources
+add_subdirectory(ml_coupling)
 
 # Link against the external libraries.
 if(WITH_AIX)
-    target_sources(
-        mlCouplingLib 
-            PUBLIC 
-                ${CMAKE_CURRENT_SOURCE_DIR}/ml_coupling/maia/aix/ml_coupling_maia_aix.cpp
-    )
     target_link_libraries(
         mlCouplingLib
             PUBLIC 
@@ -19,22 +16,10 @@ if(WITH_AIX)
     )
 endif()
 if(WITH_PHYDLL)
-    target_sources(
-        mlCouplingLib 
-            PUBLIC 
-                ${CMAKE_CURRENT_SOURCE_DIR}/ml_coupling/maia/phydll/ml_coupling_maia_phydll.cpp
-    )
     target_link_libraries(
         mlCouplingLib
             PUBLIC 
             ${PHYDLL_BUILD_DIR}/lib/libphydll.so
-    )
-endif()
-if(WITH_REFERENCE_MODEL)
-    target_sources(
-        mlCouplingLib 
-            PUBLIC 
-                ${CMAKE_CURRENT_SOURCE_DIR}/ml_coupling/maia/ref/ml_coupling_maia_ref.cpp
     )
 endif()
 

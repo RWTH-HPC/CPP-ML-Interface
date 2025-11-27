@@ -30,9 +30,14 @@ if(WITH_REFERENCE_MODEL)
   add_compile_options("-DWITH_REFERENCE_MODEL")
 endif()
 
-
 if(NOT ${WITH_AIX} AND NOT ${WITH_PHYDLL} AND NOT ${WITH_REFERENCE_MODEL})
   message(FATAL_ERROR "No inference strategy chosen! At least one inference strategy is required. Possible choices: WITH_AIX=ON or WITH_PHYDLL=ON or WITH_REFERENCE_MODEL=ON")
+endif()
+
+option(WITH_OPENFOAM "Enable OpenFOAM dependent coupling backends." OFF)
+if(WITH_OPENFOAM)
+  list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
+  include(OpenFOAM)
 endif()
 
 option(WITH_SCOREP "Build with Score-P instrumentation for profiling/tracing" OFF)
