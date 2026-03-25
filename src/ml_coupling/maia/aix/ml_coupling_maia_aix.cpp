@@ -64,6 +64,7 @@ void MLCouplingMaiaAix::setup(
     double param_scalingFactor,
     int param_overlap,
     int param_cubeD,
+    int param_Batchsize,
     bool param_enable_hybrid,
     std::optional<float> param_host_fraction
 ){
@@ -81,7 +82,7 @@ void MLCouplingMaiaAix::setup(
     inputShape = {nFields * numCubes, inputSeqLen, cubeD * cubeD * cubeD};
     // Output ist dann [batchdim = nFields*numCubes][forecastwindow = 2][cubeD^3 = 512]
     outputShape = {nFields * numCubes, forecastWindow, cubeD * cubeD * cubeD};
-    batchSize = inputShape[0]; //Since batch first = True; = nFields * num_cubes
+    //batchSize = inputShape[0]; //Since batch first = True; = nFields * num_cubes
     
     input_fields_pre = new float[totalElements];
     output_fields_post = new float[outputShape[0] * outputShape[1] * outputShape[2]];
@@ -92,7 +93,7 @@ void MLCouplingMaiaAix::setup(
         input_fields_pre,
         outputShape,
         output_fields_post,
-        batchSize,
+        param_Batchsize,
         app_comm,
         param_enable_hybrid,
         param_host_fraction
