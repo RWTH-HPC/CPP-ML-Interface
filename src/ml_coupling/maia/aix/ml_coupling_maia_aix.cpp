@@ -13,6 +13,7 @@
 #include <fstream>
 #include <sstream>
 #include <cassert>
+#include <optional>
 
 #ifdef WITH_SCOREP
 #include <scorep/SCOREP_User.h>
@@ -62,7 +63,10 @@ void MLCouplingMaiaAix::setup(
     int param_inputStepDistance,
     double param_scalingFactor,
     int param_overlap,
-    int param_cubeD
+    int param_cubeD,
+    int param_Batchsize,
+    bool param_enable_hybrid,
+    std::optional<float> param_host_fraction
 ){
     #ifdef WITH_SCOREP
         SCOREP_USER_REGION_BEGIN(setupRegion, "MLCouplingMaiaAix::setup", SCOREP_USER_REGION_TYPE_FUNCTION);
@@ -78,7 +82,7 @@ void MLCouplingMaiaAix::setup(
     inputShape = {nFields * numCubes, inputSeqLen, cubeD * cubeD * cubeD};
     // Output ist dann [batchdim = nFields*numCubes][forecastwindow = 2][cubeD^3 = 512]
     outputShape = {nFields * numCubes, forecastWindow, cubeD * cubeD * cubeD};
-    batchSize = inputShape[0]; //Since batch first = True; = nFields * num_cubes
+    //batchSize = inputShape[0]; //Since batch first = True; = nFields * num_cubes
     
     input_fields_pre = new float[totalElements];
     output_fields_post = new float[outputShape[0] * outputShape[1] * outputShape[2]];
@@ -89,8 +93,10 @@ void MLCouplingMaiaAix::setup(
         input_fields_pre,
         outputShape,
         output_fields_post,
-        batchSize,
-        app_comm
+        param_Batchsize,
+        app_comm,
+        param_enable_hybrid,
+        param_host_fraction
     );
 
     cubeSrcBases.resize(numCubes);

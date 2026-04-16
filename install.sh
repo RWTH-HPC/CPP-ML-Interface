@@ -71,9 +71,7 @@ if [ ! -f "${CPP_ML_ROOT}/extern/aixeleratorservice/INSTALL/lib/libAIxeleratorSe
 
     cd ${CPP_ML_ROOT}/extern/aixeleratorservice/
     mkdir -p BUILD && cd BUILD
-    mkdir -p INSTALL
-
-    cmake .. -DWITH_TORCH=ON -DTORCH_VERSION="2.6.0" -DCMAKE_INSTALL_PREFIX=${CPP_ML_ROOT}/extern/aixeleratorservice/INSTALL
+    cmake .. -DWITH_TORCH=ON -DTorch_DIR=${CPP_ML_ROOT}/extern/libtorch/share/cmake/Torch #-DWITH_HWLOC=ON -DHWLOC_ROOT=/cvmfs/software.hpc.rwth.de/Linux/RH9/x86_64/intel/sapphirerapids/software/hwloc/2.9.2-GCCcore-13.2.0 
     cmake --build . -j && cmake --install .
 
     echo "AIxeleratorService installation finished!"
