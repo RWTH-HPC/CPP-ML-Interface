@@ -28,7 +28,9 @@ public:
         int batch_size, 
         MPI_Comm comm,
         bool enable_hybrid,
-        std::optional<float> host_fraction = std::nullopt
+        std::optional<float> host_fraction = std::nullopt,
+        bool param_enable_auto_hybrid = false, 
+        double param_initial_alpha = 0.1
     );
 
     void inference();
@@ -66,7 +68,9 @@ inline void MLCouplingStrategyAix<In, Out>::setup(
     int batch_size, 
     MPI_Comm comm,
     bool enable_hybrid,
-    std::optional<float> host_fraction
+    std::optional<float> host_fraction,
+    bool enable_auto_hybrid,
+    double initial_alpha
 ) {
     this->aixelerator = new AIxeleratorService<In>(
         model_path, 
@@ -77,7 +81,9 @@ inline void MLCouplingStrategyAix<In, Out>::setup(
         batch_size, 
         comm,
         enable_hybrid,
-        host_fraction
+        host_fraction,
+        enable_auto_hybrid, // <-- NEU übergeben
+        initial_alpha
     );
 }
 
