@@ -6,4 +6,5 @@
 	url = https://github.com/BlueBrain/HighFive
 [submodule "extern/aixeleratorservice"]
 	path = extern/aixeleratorservice
-	url = https://github.com/RWTH-HPC/AIxeleratorService.git
+	url = git@git-ce.rwth-aachen.de:fabian.orland/aixeleratorservice.git
+	branch = AutoHybrid
