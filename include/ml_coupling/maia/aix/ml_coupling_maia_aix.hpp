@@ -42,6 +42,7 @@ public:
         double param_scalingFactor,
         int param_overlap,
         int param_cubeD,
+        int param_Batchsize,
         bool param_enable_hybrid,
         std::optional<float> param_host_fraction = std::nullopt
     );

@@ -197,24 +197,38 @@ def main():
         inputs = torch.tensor(fields_data, dtype=torch.float32, device=device)
         inputs = inputs.reshape(*inputs.size()[:-3], -1) #seqlen, fields*numcubes, cubeD^3
 
+
+        fixed_batch_size = 50000
+        num_samples = inputs.shape[1]
+        predictions_list = []
+
         with torch.no_grad():
             tm.start("run_inf")
-            predictions = run_encoder_decoder_inference(
-                device=device,
-                model=model,
-                src=inputs,
-                forecast_window=forecast_window,
-                batch_size=inputs.shape[1],
-                batch_first=False
-            )
-            tm.stop("run_inf")
-            
-            out = predictions[-1].view(-1).detach().cpu().numpy().astype(np.float64)
-            out_reshaped = np.transpose(out.reshape(fields, num_cubes, cubeD, cubeD, cubeD), (0,1,3,2,4))
+            for start_idx in range(0, num_samples, fixed_batch_size):
+                end_idx = min(start_idx + fixed_batch_size, num_samples)
+                batch_inputs = inputs[:, start_idx:end_idx, :]  # (seq_len, batch, features)
+                actual_batch_size = batch_inputs.shape[1]
 
-            for field in range(fields):
-                field_data = out_reshaped[field].reshape(-1)
-                dl_fields[field] = field_data
+                preds = run_encoder_decoder_inference(
+                    device=device,
+                    model=model,
+                    src=batch_inputs,
+                    forecast_window=forecast_window,
+                    batch_size=actual_batch_size,
+                    batch_first=False
+                )
+                predictions_list.append(preds[-1])  # collect last prediction for each batch
+            tm.stop("run_inf")
+
+        # Concatenate predictions across all batches
+        predictions = torch.cat(predictions_list, dim=1)  # (seq_len, num_cubes_total, features)
+        
+        out = predictions.detach().cpu().numpy().astype(np.float64)
+        out_reshaped = np.transpose(out.reshape(fields, num_cubes, cubeD, cubeD, cubeD), (0,1,3,2,4))
+
+        for field in range(fields):
+            field_data = out_reshaped[field].reshape(-1)
+            dl_fields[field] = field_data
 
         tm.stop("inference")
         tm.stop("Main")
