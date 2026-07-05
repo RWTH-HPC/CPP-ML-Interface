@@ -7,11 +7,14 @@ target_compile_options(mlCouplingLib PUBLIC -Wno-deprecated-declarations)
 # add different sources
 add_subdirectory(ml_coupling)
 
+find_package(MPI REQUIRED)
+
 # Link against the external libraries.
 if(WITH_AIX)
     target_link_libraries(
         mlCouplingLib
             PUBLIC 
+	    MPI::MPI_CXX
             ${AIX_BUILD_DIR}/lib/libAIxeleratorService.so
     )
 endif()

@@ -2,6 +2,15 @@
 #include "ml_coupling/openfoam/aix/ml_coupling_openfoam_aix.hpp"
 #include "ml_coupling_strategy/aix/ml_coupling_strategy_aix.hpp"
 
+#ifdef WITH_SCOREP
+#include <scorep/SCOREP_User.h>
+SCOREP_USER_REGION_DEFINE(initRegion);
+SCOREP_USER_REGION_DEFINE(setupRegion);
+SCOREP_USER_REGION_DEFINE(preprocessRegion);
+SCOREP_USER_REGION_DEFINE(inferenceRegion);
+SCOREP_USER_REGION_DEFINE(postprocessRegion);
+SCOREP_USER_REGION_DEFINE(finalizeRegion);
+#endif
 
 MLCouplingOpenFOAMAix::MLCouplingOpenFOAMAix() = default;
 
@@ -10,10 +19,17 @@ MLCouplingOpenFOAMAix::~MLCouplingOpenFOAMAix() {
 }
 
 void MLCouplingOpenFOAMAix::init() {
-    std::cout << "MLCouplingOpenFOAMAix::init()" << "\n";
+    //std::cout << "MLCouplingOpenFOAMAix::init()" << "\n";
+    #ifdef WITH_SCOREP
+        SCOREP_USER_REGION_BEGIN(initRegion, "MLCouplingOpenFOAMAix::init", SCOREP_USER_REGION_TYPE_FUNCTION);
+    #endif
 
     couplingStrategy = std::make_unique<MLCouplingStrategyAix<double, double>>();
     couplingStrategy->init();
+
+    #ifdef WITH_SCOREP
+        SCOREP_USER_REGION_END(initRegion);
+    #endif
 }
 
 void MLCouplingOpenFOAMAix::setup(
@@ -22,7 +38,11 @@ void MLCouplingOpenFOAMAix::setup(
     Foam::wordList outputFieldIDs,
     std::string model_path
 ){
-    std::cout << "MLCouplingOpenFOAMAix::setup()" << "\n"; 
+    //std::cout << "MLCouplingOpenFOAMAix::setup()" << "\n"; 
+    #ifdef WITH_SCOREP
+        SCOREP_USER_REGION_BEGIN(setupRegion, "MLCouplingOpenFOAMAix::setup", SCOREP_USER_REGION_TYPE_FUNCTION);
+    #endif
+
     MLCouplingOpenFOAM::setup(mesh, inputFieldIDs, outputFieldIDs, model_path); // super constructor  
 
     input_fields_pre = new double[nTotalCells_ * nFieldsIn_]; // how to use template type parameters modelIn here?
@@ -46,10 +66,18 @@ void MLCouplingOpenFOAMAix::setup(
         enable_hybrid,
         host_fraction
     );
+
+    #ifdef WITH_SCOREP
+        SCOREP_USER_REGION_END(setupRegion);
+    #endif
 }
 
 void MLCouplingOpenFOAMAix::preprocess_input(){
-    std::cout << "MLCouplingOpenFOAMAix::preprocess_input()" << "\n";
+    //std::cout << "MLCouplingOpenFOAMAix::preprocess_input()" << "\n";
+    #ifdef WITH_SCOREP
+        SCOREP_USER_REGION_BEGIN(preprocessRegion, "MLCouplingOpenFOAMAix::preprocess_input", SCOREP_USER_REGION_TYPE_FUNCTION);
+    #endif
+
     // ( stored in ml_coupling_openfoam.hpp) input_fields_pre = input_fields (stored in ml_coupling.hpp)
 
     for (unsigned int j = 0; j < nFieldsIn_; ++j)
@@ -70,16 +98,31 @@ void MLCouplingOpenFOAMAix::preprocess_input(){
             offset += nFacesPerPatch_[p] * nFieldsIn_;
         }
     }
+
+    #ifdef WITH_SCOREP
+        SCOREP_USER_REGION_END(preprocessRegion);
+    #endif
 }
 
 void MLCouplingOpenFOAMAix::inference(){
-    std::cout << "MLCouplingOpenFOAMAix::inference()" << "\n";
+    //std::cout << "MLCouplingOpenFOAMAix::inference()" << "\n";
+    #ifdef WITH_SCOREP
+        SCOREP_USER_REGION_BEGIN(inferenceRegion, "MLCouplingOpenFOAMAix::inference", SCOREP_USER_REGION_TYPE_FUNCTION);
+    #endif
 
     couplingStrategy->inference();
+
+    #ifdef WITH_SCOREP
+        SCOREP_USER_REGION_END(inferenceRegion);
+    #endif
 }
 
 void MLCouplingOpenFOAMAix::postprocess_output(){
-    std::cout << "MLCouplingOpenFOAMAix::preprocess_output()" << "\n";
+    //std::cout << "MLCouplingOpenFOAMAix::postprocess_output()" << "\n";
+    #ifdef WITH_SCOREP
+        SCOREP_USER_REGION_BEGIN(postprocessRegion, "MLCouplingOpenFOAMAix::postprocess_output", SCOREP_USER_REGION_TYPE_FUNCTION);
+    #endif
+
     // (stored in ml_coupling.hpp) output_fields = output_fields_post (stored in ml_coupling_openfoam.hpp)
 
     for (unsigned int j = 0; j < nFieldsOut_; ++j)
@@ -100,10 +143,17 @@ void MLCouplingOpenFOAMAix::postprocess_output(){
             offset += nFacesPerPatch_[p] * nFieldsOut_;
         }
     }
+
+    #ifdef WITH_SCOREP
+        SCOREP_USER_REGION_END(postprocessRegion);
+    #endif
 }
 
 void MLCouplingOpenFOAMAix::finalize(){
-    std::cout << "MLCouplingOpenFOAMAix::finalize()" << "\n";
+    //std::cout << "MLCouplingOpenFOAMAix::finalize()" << "\n";
+    #ifdef WITH_SCOREP
+        SCOREP_USER_REGION_BEGIN(finalizeRegion, "MLCouplingOpenFOAMAix::finalize", SCOREP_USER_REGION_TYPE_FUNCTION);
+    #endif
 
     if(finalized) return;
     finalized = true;
@@ -115,5 +165,9 @@ void MLCouplingOpenFOAMAix::finalize(){
 
     // delete[] input_fields_pre;
     // delete[] output_fields_post;
+    
+    #ifdef WITH_SCOREP
+        SCOREP_USER_REGION_END(finalizeRegion);
+    #endif
 }
 

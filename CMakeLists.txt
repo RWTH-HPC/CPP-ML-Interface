@@ -47,6 +47,7 @@ if(WITH_SCOREP)
   add_compile_options("-DWITH_SCOREP")
   message(STATUS "Interface will be build with Score-P intrumentation!")
   set(AIX_BUILD_DIR ${CMAKE_SOURCE_DIR}/extern/aixeleratorservice/INSTALL-SCOREP)
+  #set(AIX_BUILD_DIR ${CMAKE_SOURCE_DIR}/extern/aixeleratorservice/BUILD-SCOREP)
   set(PHYDLL_BUILD_DIR ${CMAKE_SOURCE_DIR}/extern/phydll/BUILD-SCOREP)
 endif()
 
