@@ -44,7 +44,9 @@ public:
         int param_cubeD,
         int param_Batchsize,
         bool param_enable_hybrid,
-        std::optional<float> param_host_fraction = std::nullopt
+        std::optional<float> param_host_fraction = std::nullopt,
+        bool param_enable_auto_hybrid = false, // <-- DEFAULTS HIER
+        double param_initial_alpha = 0.1
     );
 
     MPI_Comm getComm() override;

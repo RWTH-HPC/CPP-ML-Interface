@@ -64,9 +64,11 @@ void MLCouplingMaiaAix::setup(
     double param_scalingFactor,
     int param_overlap,
     int param_cubeD,
-    int param_Batchsize,
+    int param_Batchsize, // new param for Batchsize
     bool param_enable_hybrid,
-    std::optional<float> param_host_fraction
+    std::optional<float> param_host_fraction,
+    bool enable_auto_hybrid,
+    double initial_alpha
 ){
     #ifdef WITH_SCOREP
         SCOREP_USER_REGION_BEGIN(setupRegion, "MLCouplingMaiaAix::setup", SCOREP_USER_REGION_TYPE_FUNCTION);
@@ -93,10 +95,12 @@ void MLCouplingMaiaAix::setup(
         input_fields_pre,
         outputShape,
         output_fields_post,
-        param_Batchsize,
+        param_Batchsize, // replaced the initialized batchsize with the parameter from the constructor
         app_comm,
         param_enable_hybrid,
-        param_host_fraction
+        param_host_fraction,
+        enable_auto_hybrid, // <-- Nur der Variablenname!
+        initial_alpha
     );
 
     cubeSrcBases.resize(numCubes);
