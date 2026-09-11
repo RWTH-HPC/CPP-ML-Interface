@@ -36,7 +36,12 @@ void MLCouplingOpenFOAMAix::setup(
     Foam::dynamicFvMesh& mesh,
     Foam::wordList inputFieldIDs,
     Foam::wordList outputFieldIDs,
-    std::string model_path
+    std::string model_path,
+    int param_Batchsize, // new param for Batchsize
+    bool param_enable_hybrid,
+    std::optional<float> param_host_fraction,
+    bool enable_auto_hybrid,
+    double initial_alpha
 ){
     //std::cout << "MLCouplingOpenFOAMAix::setup()" << "\n"; 
     #ifdef WITH_SCOREP
@@ -50,10 +55,10 @@ void MLCouplingOpenFOAMAix::setup(
 
     std::vector<int64_t> input_shape = {nTotalCells_, nFieldsIn_};
     std::vector<int64_t> output_shape = {nTotalCells_, nFieldsOut_};
-    int batchSize = 10000;
+    //int batchSize = 10000;
     MPI_Comm app_comm = MPI_COMM_WORLD;
-    bool enable_hybrid = false;
-    float host_fraction = 0.0;
+    //bool enable_hybrid = false;
+    //float host_fraction = 0.0;
 
     couplingStrategy->setup(
         model_path,
@@ -61,10 +66,12 @@ void MLCouplingOpenFOAMAix::setup(
         input_fields_pre,
         output_shape,
         output_fields_post,
-        batchSize,
+        param_Batchsize, // replaced the initialized batchsize with the parameter from the constructor
         app_comm,
-        enable_hybrid,
-        host_fraction
+        param_enable_hybrid,
+        param_host_fraction,
+        enable_auto_hybrid, // <-- Nur der Variablenname!
+        initial_alpha
     );
 
     #ifdef WITH_SCOREP

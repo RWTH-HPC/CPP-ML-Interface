@@ -19,7 +19,12 @@ class MLCouplingOpenFOAMAix : public MLCouplingOpenFOAM<double*, double*>{
             Foam::dynamicFvMesh& mesh,
             Foam::wordList inputFieldIDs,
             Foam::wordList outputFieldIDs,
-            std::string model_path
+            std::string model_path,
+            int param_Batchsize,
+            bool param_enable_hybrid,
+            std::optional<float> param_host_fraction = std::nullopt,
+            bool param_enable_auto_hybrid = false, // <-- DEFAULTS HIER
+            double param_initial_alpha = 0.1
         );
 
         void finalize() override;
